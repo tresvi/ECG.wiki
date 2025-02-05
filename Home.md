@@ -1,10 +1,6 @@
 # Guia de desarrollo procedimientos Batch
 
-## 04.04.2020
-
----
-
-## Integración. Versión Preliminar
+#### Arquitectura. Versión Preliminar
 
 ## Índice
 
@@ -56,7 +52,7 @@ Los archivos de configuración se deberán reservar exclusivamente para guardar 
 ##### Ejemplo:
 En un batch que procesa un archivo de entrada y devuelve uno procesado a la salida, tanto el nombre del archivo de entrada como el del archivo de salida deberían ser pasados por línea de comando.
 ```sh
->Compresor c:\temp\entrada.txt c:\temp\salida.zip
+\>Compresor c:\temp\entrada.txt c:\temp\salida.zip
 ```
 
 ### Tipo de notación de los parámetros
@@ -69,7 +65,7 @@ Es la recomendada para procesos que requieran pocos parámetros.
 
 ##### Ejemplo:
 ```sh
->copy c:\temp\hola.txt c:\temp\copiaHola.txt
+\>copy c:\temp\hola.txt c:\temp\copiaHola.txt
 ```
 Donde el primer parámetro es el archivo de origen y el segundo es el de salida.
 
@@ -79,7 +75,7 @@ Si el proceso requiere muchos parámetros de entrada (más de 3 o múltiples rut
 
 ##### Ejemplo:
 ```sh
->ResumenSaldos -inputfilepath=c:\temp\origenSaldos.txt -outputfilepath=c:\temp\resumenSalida.txt -processedfolder=c:\temp\procesados -errorfilepath=c:\temp\errores -test
+\>ResumenSaldos -inputfilepath=c:\temp\origenSaldos.txt -outputfilepath=c:\temp\resumenSalida.txt -processedfolder=c:\temp\procesados -errorfilepath=c:\temp\errores -test
 ```
 La línea de invocación se hace más larga, pero gana claridad y se evitan potenciales errores, además de que permite alterar el orden de invocación de los parámetros.
 
@@ -96,12 +92,12 @@ Si se utiliza notación nominal, se recomienda:
 
 **NO RECOMENDADO:**
 ```sh
->FileMerger -entrada=c:\temp -p1=c:\temp\salida.txt -modo=1
+\>FileMerger -entrada=c:\temp -p1=c:\temp\salida.txt -modo=1
 ```
 
 **RECOMENDADO:**
 ```sh
->FileMerger -inputfolder=c:\temp -outputfilepath=c:\temp\salida.txt -modo=entrelazado
+\>FileMerger -inputfolder=c:\temp -outputfilepath=c:\temp\salida.txt -modo=entrelazado
 ```
 
 ## Parámetros de configuración
@@ -181,3 +177,27 @@ Caso de un batch que registra pagos que deban ser incorporados con urgencia toma
 2. Se deberá generar un archivo de lineas fallidas donde se coloquen todas las lineas falladas. La idea de esto, es que el proceso que generó el archivo de entrada con errores, tenga un mecanismo para reprocesarlas, o bien, se pueda entregar al area responsable para que los analice (en lo posible de forma automatizada)
 3. El proceso deberá terminar con un código que refleje que el procesamiento funcionó, pero hubo al menos una línea fallida en el archivo de entrada.
 
+
+## Modos de Diagnóstico/Modificadores y ayuda
+A fin de agilizar la salida a producción evitando fallas invalidantes en la configuración y/o despliegue del batch que se descubrirán durante los ciclos de prueba o producción (con los graves contratiempos que ellos implica), se recomienda dotar al proceso de un modo especial de diagnóstico para que pueda ser ejecutado pluego de la instalación.  
+El mismo deberá, en lo posible testear las conexiones y recursos necesarios para operar. Pensado para que sea una herramienta para TyP y lo ejecute para poder chequear si la instalación es correcta.  
+Una buena manera de recapitular todos los servicios utilizados, es releyendo el archivo de configuración, para tener una idea de que se puede diagnosticar.
+### Ejemplo de puntos a diagnosticar
+* Conexiones a bases de datos: Puede ser ejecutando la instrucción “Select 1” en SQL Server o bien “Select 1 From Dual en Oracle” en Oracle,  “select 1 from sysibm.sysdummy1”. Todas deben devolver el número entero 1
+* Pings a todos los servicios externos e internos involucrados.
+* Acceso y validez a certificados.
+* Accesos a carpetas/archivos estáticos declarados en el archivo de configuración y pasados por linea de comando.
+* Capacidad de enviar Mails enviando a alguna casilla configurada en el archivo de configuración para verificar acceso a SMTP.
+
+Dicho modo es importante que se ejecute con el mismo usuario que se ejecutará en el ambiente, ya que se testearán los accesos a recursos del mismo, por esta razón se deberia ejecurar con Ctrl-M como un proceso esporádico pero con un parámetro extra en el ejecutable del batch que indique que es en modo diagnóstico.
+
+**Ejemplos:**  
+Con modo especial:
+```sh
+\>ProcesarPagos -inputfolder=c:\temp -outputfilepath=c:\temp\salida.txt -modo=diagnostico
+```
+
+Con flag:
+```sh
+\>ProcesarPagos -inputfolder=c:\temp -outputfilepath=c:\temp\salida.txt -d
+```
