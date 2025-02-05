@@ -148,5 +148,26 @@ Nuestro proceso se alimenta de N archivos, donde N no puede ser conocido a prior
 En caso de que sea necesario o inevitable contar con un nombre determinado para el archivo de entrada, se recomienda definir la estructura del mismo con una expresión regular en el archivo de configuración, para que se pueda realizar la validación del mismo y sea fácil de cambiar en caso de una necesidad.
 
 ### Evitar generar archivos de salida con nombre fijo
+Surge por razones similares a lo expuesto en la sección anterior. **Se sugiere por flexibilidad y comodidad, que se permita que Control-M defina el nombre y la carpeta de salida** pasando el path (directorio más nombre de archivo) por línea de comando en algún parámetro del estilo _**-outputfilepath**_
 
-Por flexibilidad, permitir que Control-M defina el nombre del archivo de salida y pasarlo como parámetro de línea de comando (`-outputfilepath`).
+#### Consideración especial 1: Proceso que genera “N” archivos de salida.
+En este caso se aconseja tener un parámetro de entrada tipo _**-outputfolder**_ en donde solo se detalle la carpeta donde el proceso dejará todos los archivos de salida. Esto evita tener que definir N parámetros en la línea de comandos para definir dichos paths.
+
+#### Consideración especial 2: Evitar en lo posible generar archivos de salida con un nombre compuesto por HHMMSS.  
+En caso de tener que generar un archivo con nombre determinado, **evitar colocar en su nombre la hora, minuto y segundo** (como máximo usar año, mes y día), ya que si esto sucede, y dicho archivo de salida debe ser copiado a otra parte, o transmitido a Mainframe, Control-M no podrá saber el nombre del archivo, ya que no puede saber el segundo exacto de su creación como para armar su nombre y buscarlo. Esta práctica si podría ser aceptada en nombres de archivos de log, pero no de negocio.
+
+### Evitar de ser posible, tomar información de los nombres de los archivos
+Así como se aconsejó evitar aceptar archivos con nombre fijo determinado, se aconseja de ser posible no validar archivos por su nombre, y hacerlo por su contenido. Los archivos con fechas en su nombre, muchas veces llevan la fecha de su creación, pero esta no coincide con la fecha de negocio a procesar. Se debe prestar especial atención a esto. Es preferible que el batch acepte cualquier formato de nombre y no valide un formato predeterminado. La validación del mismo se deberá hacer dentro del contenido.
+
+### Evitar esperar archivos de entrada en una carpeta fija o configurada en el archivo de configuración
+Entendiendo por carpeta fija a:
+* Nombre de carpeta hardcodeada en el código
+* Configurada en archivo de configuración
+* Carpeta donde se encuentra el ejecutable del batch
+Hacer esto quita posibilidades a la integración del programa con el flujo de trabajo, ya que en algunas ocasiones se necesita crear toda una estructura de carpetas por cada ejecución (por ejemplo una estructura de carpetas por cada fecha de ejecución). En esta situación la carpeta de entrada cambiará con cada ejecución.
+El caso de una carpeta fija “hardcodeada” en el código es aún peor, dado que la misma podría no existir o no estar disponible para su uso.
+Al igual que el issue anterior, se solucionan recibiendo como parámetro el path completo del archivo por línea de comando.
+
+## Validacion de registros y Cancelación/No cancelación
+
+
