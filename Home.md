@@ -171,13 +171,13 @@ Al igual que el issue anterior, se solucionan recibiendo como parámetro el path
 ## Validacion de registros y Cancelación/No cancelación de ejecución
 En cada caso en particular se deberá evaluar la criticidad de la información procesada y la urgencia de la misma y dependiendo de ella, decidir que hacer ante por ejemplo, el hecho de encontrar una linea erroena en un archivo.
 
-Ejemplo de caso donde se sugiere cancelar
-En caso de no tratarse de un proceso crítico, o bien un proceso en donde se deba validar algún totalizador en un header o footer del archivo, se sugiere validar previamente el la totalidad de los registros (incluyendo los totalizadores en caso de tenerlos) **antes de realizar cualquier acción como modificar una base o  consumir un servicio**, y en caso de encontrar algun problema, cancelar la ejecuión, informando en los logs y la salida el/los errores encontrados informando de ser posible los números de lineas.
+#### Ejemplo de caso donde se sugiere cancelar
+En caso de no tratarse de un proceso crítico, o bien un proceso en donde se deba validar algún totalizador en un header o footer del archivo, se sugiere validar previamente el la totalidad de los registros (incluyendo los totalizadores en caso de tenerlos) **antes de realizar cualquier acción como modificar una base o  consumir un servicio**, y en caso de encontrar algun problema, cancelar la ejecuión, informando en los logs y la salida el/los errores encontrados informando de ser posible los números de líneas.
 Se sugiere enfáticamente **no intentar salvar o reinterpretar la informacion de una línea que no cumple con el formato especificado para que tenga sentido. Si hay una linea que no cumple el formato, entonces el archivo no es válido, por lo tanto se rechaza al comienzo del proceso antes de llegar a modificar cualquier dato en una base o consumir un servicio externo.**
 
-Ejemplo de caso donde se sugiere continuar  
-Caso de un batch que registra pagos que deban ser incorporados con urgencia tomados de un archivo de texto generado por otro proceso. Se sugiere que los registros se procesen y si llegara a aparecer una linea erronea, la misma se saltee y se continue con la siguiente. La idea es que no se frene todo el proceso solo por una línea erronea. En este caso tener en cuenta lo siguiente:
-1. En este caso se debe loguear en el archivo de log, el número de línea erronea y en lo posible la misma linea completa.
+#### Ejemplo de caso donde se sugiere continuar  
+Caso de un batch que registra pagos que deban ser incorporados con urgencia tomados de un archivo de texto generado por otro proceso. Se sugiere que los registros se procesen y si llegara a aparecer una linea errónea, la misma se saltee y se continue con la siguiente. La idea es que no se frene todo el proceso solo por una línea errónea. En este caso tener en cuenta lo siguiente:
+1. En este caso se debe loguear en el archivo de log, el número de línea errónea y en lo posible la misma línea completa.
 2. Se deberá generar un archivo de lineas fallidas donde se coloquen todas las lineas falladas. La idea de esto, es que el proceso que generó el archivo de entrada con errores, tenga un mecanismo para reprocesarlas, o bien, se pueda entregar al area responsable para que los analice (en lo posible de forma automatizada)
-3. El proceso deberá terminar con un código que refleje que el procesamiento funcionó, pero hubo al menos una linea fallida en el archivo de entrada.
+3. El proceso deberá terminar con un código que refleje que el procesamiento funcionó, pero hubo al menos una línea fallida en el archivo de entrada.
 
